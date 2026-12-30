@@ -7,6 +7,13 @@ module.exports = async function handler(req, res) {
   }
 
   const prompt = req.body?.prompt;
+  const apiKey = process.env.GEMINI_API_KEY;
+
+  if (!apiKey) {
+    return res.status(500).json({
+      error: "Gemini API key is missing."
+    });
+  }
 
   if (
     typeof prompt !== "string" ||
@@ -14,41 +21,27 @@ module.exports = async function handler(req, res) {
     prompt.length > 2000
   ) {
     return res.status(400).json({
-      error: "Enter a prompt of up to 2000 characters."
-    });
-  }
-
-  const apiKey = process.env.AI_GATEWAY_API_KEY;
-
-  if (!apiKey) {
-    return res.status(500).json({
-      error: "AI Gateway key is not configured."
+      error: "Enter a valid prompt under 2000 characters."
     });
   }
 
   try {
     const response = await fetch(
-      "https://ai-gateway.vercel.sh/v1/chat/completions",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
       {
         method: "POST",
         headers: {
-          "Authorization": `Bearer ${apiKey}`,
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
         },
         body: JSON.stringify({
-          model: process.env.AI_GATEWAY_MODEL || "openai/gpt-6-astra",
-          messages: [
-            {
-              role: "system",
-              content:
-                "You are TrendAdda AI, a trend research and original content assistant. Help with fashion, hairstyles, dance, music, entertainment and social media. Generate original Reel ideas, scripts and captions. Never claim to have live trend data unless verified data is provided. Never recommend copying videos without permission."
-            },
-            {
-              role: "user",
-              content: prompt
-            }
-          ],
-          max_tokens: 500
+          contents: [{
+            parts: [{ text: prompt }]
+          }],
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 700
+          }
         })
       }
     );
@@ -57,18 +50,23 @@ module.exports = async function handler(req, res) {
 
     if (!response.ok) {
       return res.status(502).json({
-        error: data.error?.message || "AI provider request failed."
+        error: data.error?.message || "Gemini request failed."
       });
     }
 
+    const text = (data.candidates?.[0]?.content?.parts || [])
+      .map(part => part.text || "")
+      .join("")
+      .trim();
+
     return res.status(200).json({
       success: true,
-      text: data.choices?.[0]?.message?.content || ""
+      text
     });
 
   } catch (error) {
     return res.status(500).json({
-      error: "AI service temporarily unavailable."
+      error: "AI service unavailable."
     });
   }
 };
