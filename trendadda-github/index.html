@@ -38,7 +38,57 @@ function open(s){const d=$("box");d.innerHTML="";const c=add("button","Close ✕
 if(s.id){const f=add("iframe","",d);f.src="https://www.youtube.com/embed/"+s.id;f.allow="encrypted-media; fullscreen";f.title=s.title}
 const a=add("a",s.id?"Watch on YouTube":"Find clips on YouTube",add("p","",d));a.href=s.id?"https://www.youtube.com/watch?v="+s.id:"https://www.youtube.com/results?search_query="+encodeURIComponent(s.query);a.target="_blank";a.rel="noopener";d.showModal()}
 $("box").onclose=()=>$("box").innerHTML="";$("q").oninput=draw;draw();
-fetch("data.json").then(r=>r.json()).then(x=>{if(x.length){S=x;cat="For you";draw()}}).catch(()=>{});
+fetch("/api/trends")
+  .then(response => {
+    if (!response.ok) {
+      throw new Error("Trend API request failed");
+    }
+    return response.json();
+  })
+  .then(data => {
+    if (!data.success || !Array.isArray(data.items)) {
+      throw new Error("Invalid trend data");
+    }
+
+    const categoryNames = {
+      "10": "Music",
+      "17": "Sports",
+      "20": "Gaming",
+      "22": "Creators",
+      "23": "Entertainment",
+      "24": "Entertainment",
+      "25": "News",
+      "26": "Fashion",
+      "27": "Education",
+      "28": "Technology"
+    };
+
+    const liveTrends = data.items.map(video => ({
+      ...video,
+      cat: categoryNames[String(video.categoryId)] || "Trending",
+      title: video.title,
+      description: video.description || "",
+      id: video.id,
+      sourceName: "YouTube",
+      status: "live"
+    }));
+
+    if (liveTrends.length > 0) {
+      S = liveTrends;
+      cat = "For you";
+      draw();
+    }
+
+    console.log(
+      "TrendAdda live trends loaded:",
+      liveTrends.length
+    );
+  })
+  .catch(error => {
+    console.error("Trend discovery error:", error);
+    console.log("Keeping existing feed as fallback.");
+  });
+
 </script>
 <section id="trendadda-ai" class="ta-ai">
   <div class="ta-ai-card">
