@@ -1,0 +1,63 @@
+
+[
+  {
+    "id": "trend001",
+    "title": "Men's hairstyle trends",
+    "category": "Fashion",
+    "description": "New hairstyle inspiration gaining attention.",
+    "trendScore": 92,
+    "sourceName": "YouTube",
+    "sourceUrl": "https://www.youtube.com/",
+    "status": "demo"
+  },
+  {
+    "id": "trend002",
+    "title": "Minimal jewellery styling",
+    "category": "Jewellery",
+    "description": "Minimal jewellery styling inspiration.",
+    "trendScore": 88,
+    "sourceName": "Pinterest",
+    "sourceUrl": "https://www.pinterest.com/",
+    "status": "demo"
+  },
+  {
+    "id": "trend003",
+    "title": "New street food discoveries",
+    "category": "Food",
+    "description": "Food discoveries and street food culture.",
+    "trendScore": 86,
+    "sourceName": "YouTube",
+    "sourceUrl": "https://www.youtube.com/",
+    "status": "demo"
+  },
+  {
+    "id": "trend004",
+    "title": "Everyday fashion outfits",
+    "category": "Fashion",
+    "description": "Fresh everyday outfit inspiration.",
+    "trendScore": 83,
+    "sourceName": "Pinterest",
+    "sourceUrl": "https://www.pinterest.com/",
+    "status": "demo"
+  },
+  {
+    "id": "trend005",
+    "title": "New technology discoveries",
+    "category": "Technology",
+    "description": "Interesting technology developments.",
+    "trendScore": 81,
+    "sourceName": "Google Trends",
+    "sourceUrl": "https://trends.google.com/",
+    "status": "demo"
+  },
+  {
+    "id": "trend006",
+    "title": "Trending music and dance",
+    "category": "Entertainment",
+    "description": "Music and dance content inspiration.",
+    "trendScore": 79,
+    "sourceName": "YouTube",
+    "sourceUrl": "https://www.youtube.com/",
+    "status": "demo"
+  }
+]
